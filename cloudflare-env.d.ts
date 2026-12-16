@@ -1,5 +1,8 @@
 declare namespace Cloudflare {
   interface Env {
+    ANALYTICS_TOKEN?:string;
+    ANALYTICS_ACCOUNT?:string;
+    ANALYTICS_ZONE?:string;
     DB?: D1Database;
     BUCKET?: R2Bucket;
     ENVIRONMENT?: string;

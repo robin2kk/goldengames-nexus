@@ -1,0 +1,10 @@
+# GoldenGames Nexus
+
+## 1.1.0 · review build · 2026-12-16
+
+- Render existing Markdown and web addresses in articles, summaries, downloads and community posts, including replies. Preserve original D1 text.
+- Add Write and Preview, selection formatting, tables, code, links and undo/redo.
+- Stream downloads in 8 MiB parts with D1 ownership and expiry, explicit cancellation, retry, size checks and storage thresholds.
+- Add download inventory, private notes, visible filename editing, links and guarded removal.
+- Add manual aggregate reports, UTC comparisons and CSV export behind administrative authentication. Live Cloudflare integration awaits approval and verification.
+- Add migration 0005, tests, review screenshots and recovery notes. No production configuration changes.

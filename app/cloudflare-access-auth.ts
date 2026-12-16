@@ -62,7 +62,7 @@ export async function getAdminAuthResult(requestHeaders?: Headers): Promise<Admi
     // JWT, email address, or other identity data to the public response.
     console.warn(
       "Cloudflare Access JWT validation failed",
-      error instanceof Error ? error.code ?? error.name : "unknown_error",
+      error instanceof Error ? ("code" in error ? error.code : error.name) : "unknown_error",
     );
     return null;
   });

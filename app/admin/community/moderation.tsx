@@ -1,4 +1,6 @@
 "use client";
+import { Rich } from "@/app/rich";
+
 
 import { useState } from "react";
 import { Check, Loader2, MessageCircleReply, Send, Trash2, X } from "lucide-react";
@@ -90,7 +92,7 @@ export function ModerationQueue({
       </div>
       {item.parentTitle && <small>Reply to: {item.parentTitle}</small>}
       {item.title && <h2>{item.title}</h2>}
-      <p>{item.body}</p>
+      <Rich text={item.body} ugc/>
       <div className="moderation-member"><b>@{item.username}</b><span>{item.email}</span></div>
       <div className="moderation-actions">
         <button className="approve-btn" disabled={Boolean(busy)} onClick={() => act(item, "approved")}>

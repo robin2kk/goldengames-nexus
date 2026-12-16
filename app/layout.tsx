@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  applicationName: "GoldenGames Nexus v1.1.0",
   title: "GoldenGames Nexus | Gaming Scene News & Homebrew",
   description: "Jailbreak scene news, homebrew releases and trusted downloads for PS6, PS5, PS4, PS3, Xbox, Nintendo Switch and retro systems.",
   icons: {

@@ -1,9 +1,10 @@
 "use client";
 
+import { Uploader } from "./uploader";
+import { Editor } from "./editor";
 import { useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
-  FileUp,
   ImageUp,
   Link2,
   Loader2,
@@ -75,12 +76,15 @@ export function Publisher({ posts }: { posts: AdminPost[] }) {
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form=new FormData(event.currentTarget);
+    if((form.has("removeDownload")||form.has("removeImage"))&&!confirm("Permanently remove the selected attachment(s) from this article and storage?"))return;
     setBusy("save");
     setMessage("");
     setIsError(false);
+    try {
     const response = await fetch(selected ? `/api/admin/posts/${selected.id}` : "/api/admin/posts", {
       method: selected ? "PUT" : "POST",
-      body: new FormData(event.currentTarget),
+      body: form,
       headers: { "x-goldengames-admin": "v1" },
     });
     const data = await response.json().catch(() => ({ error: "The server returned an invalid response" })) as { error?: string };
@@ -92,6 +96,7 @@ export function Publisher({ posts }: { posts: AdminPost[] }) {
     }
     setMessage(selected ? "Changes saved successfully." : "Published successfully.");
     setTimeout(() => location.reload(), 650);
+    } catch {setBusy(null);setIsError(true);setMessage("Connection lost. Check the article list before retrying.");}
   }
 
   async function removePost() {
@@ -123,7 +128,7 @@ export function Publisher({ posts }: { posts: AdminPost[] }) {
   return <div className="admin-workspace">
     <section>
       <div className="publisher-heading">
-        <div><span className="eyebrow">GOLDENGAMES NEXUS v1.0</span><h1>{selected ? "Edit update" : "Create a new update"}</h1></div>
+        <div><span className="eyebrow">GOLDENGAMES NEXUS v1.1.0</span><h1>{selected ? "Edit update" : "Create a new update"}</h1></div>
         {selected && <button className="secondary-btn" type="button" onClick={startNew}><Plus size={17}/> New article</button>}
       </div>
       <p>Publish news, images, YouTube videos and downloads without modifying the website code.</p>
@@ -134,11 +139,11 @@ export function Publisher({ posts }: { posts: AdminPost[] }) {
           <label>Content type<select name="kind" defaultValue={selected?.kind ?? "Scene News"}><option>Breaking News</option><option>Scene News</option><option>Homebrew</option><option>Release</option><option>Video</option><option>Guide</option><option>Opinion</option></select></label>
         </div>
         <label>Short summary<textarea name="excerpt" required maxLength={280} rows={3} defaultValue={selected?.excerpt} placeholder="A clear summary for the homepage"/></label>
-        <label>Full article<textarea name="body" required rows={12} defaultValue={selected?.body} placeholder="Write the complete update here..."/></label>
+        <Editor initial={selected?.body}/>
         <label className="video-link-label"><span><Link2 size={17}/> YouTube video link (optional)</span><input name="youtubeUrl" type="url" defaultValue={selected?.youtubeId ? `https://www.youtube.com/watch?v=${selected.youtubeId}` : ""} placeholder="https://www.youtube.com/watch?v=..."/><small>YouTube, Shorts, Live and youtu.be links are accepted.</small></label>
         <div className="upload-grid">
           <label className="file-drop"><ImageUp size={25}/><b>Cover image</b><span>JPG, PNG, WebP or GIF — max 8 MB</span>{selected?.imageName && <small>Current: {selected.imageName}</small>}<input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif"/></label>
-          <label className="file-drop"><FileUp size={25}/><b>Download file</b><span>Homebrew, archive or document — max 25 MB</span>{selected?.downloadName && <small>Current: {selected.downloadName}</small>}<input type="file" name="file"/></label>
+          <Uploader current={selected?.downloadName}/>
         </div>
         {selected && (selected.imageName || selected.downloadName) && <div className="remove-assets">
           {selected.imageName && <label><input type="checkbox" name="removeImage" value="1"/> Remove current image</label>}

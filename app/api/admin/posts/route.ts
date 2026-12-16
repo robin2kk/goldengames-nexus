@@ -9,6 +9,7 @@ import {
   getYouTubeId,
   requireAdmin,
   storeUpload,
+  claimDownload,
 } from "../content-utils";
 
 export async function POST(request: Request) {
@@ -20,6 +21,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Publishing storage is unavailable" }, { status: 503 });
   }
 
+  if(Number(request.headers.get("content-length")||Infinity)>10*1024*1024)return Response.json({error:"Use multipart for downloads"},{status:413});
   const form = await request.formData();
   const title = clean(form.get("title"), 140);
   const excerpt = clean(form.get("excerpt"), 280);
@@ -45,7 +47,7 @@ export async function POST(request: Request) {
   let download = null;
   try {
     image = await storeUpload(form.get("image"), "image");
-    download = await storeUpload(form.get("file"), "download");
+    download = await claimDownload(form,user.userId);
     const now = new Date().toISOString();
     const result = await env.DB.prepare(
       `INSERT INTO posts (
