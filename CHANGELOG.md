@@ -6,5 +6,6 @@
 - Add Write and Preview, selection formatting, tables, code, links and undo/redo.
 - Stream downloads in 8 MiB parts with D1 ownership and expiry, explicit cancellation, retry, size checks and storage thresholds.
 - Add download inventory, private notes, visible filename editing, links and guarded removal.
-- Add manual aggregate reports, UTC comparisons and CSV export behind administrative authentication. Live Cloudflare integration awaits approval and verification.
-- Add migration 0005, tests, review screenshots and recovery notes. No production configuration changes.
+- Add manual aggregate reports, UTC comparisons and CSV export behind administrative authentication. Verified read-only reports on preview.
+- Add migration 0005, tests, review screenshots and recovery notes.
+- Require both Turnstile keys outside local development. Cover community moderation, upload ownership and expiry in Miniflare.

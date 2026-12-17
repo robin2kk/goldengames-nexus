@@ -77,6 +77,16 @@ try {
   console.log(
     "PASS origin, limits, extension, traversal, lock, incomplete, cancel",
   );
+  const stale = (await ok(await start(12 * M))).id;
+  await ok(await call("part&id=" + stale + "&n=1", Buffer.alloc(8 * M)));
+  await db.prepare("UPDATE transfers SET owner=? WHERE id=?")
+    .bind("other@example.test", stale).run();
+  assert.equal((await call("cancel&id=" + stale)).status, 404);
+  await db.prepare("UPDATE transfers SET expires=0 WHERE id=?").bind(stale).run();
+  const replacement = (await ok(await start(12 * M))).id;
+  assert.equal(await db.prepare("SELECT id FROM transfers WHERE id=?").bind(stale).first(), null);
+  await ok(await call("cancel&id=" + replacement));
+  console.log("PASS transfer ownership and expired multipart cleanup");
   for (const mb of [5, 25, 26, 50, 100, 250, 500]) {
     const { id } = await ok(await start(mb * M));
     const hash = createHash("sha256");
