@@ -9,3 +9,5 @@
 - Add manual aggregate reports, UTC comparisons and CSV export behind administrative authentication. Verified read-only reports on preview.
 - Add migration 0005, tests, review screenshots and recovery notes.
 - Require both Turnstile keys outside local development. Cover community moderation, upload ownership and expiry in Miniflare.
+- Reuse the feed date formatter and skip Markdown parsing for simple single paragraphs. Verify links, lists and blocked markup.
+- Revalidate published image requests with single R2 ETags. Matching requests receive 304 without an image body.

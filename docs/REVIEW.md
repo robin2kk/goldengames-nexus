@@ -51,3 +51,11 @@ References: [R2 multipart](https://developers.cloudflare.com/r2/objects/upload-o
 The dashboard and CSV share a report calculation. A local run of 12 fixtures covered day, week and month boundaries in UTC, filters, sources, downloads, comparisons and totals. Python CSV parsing independently checked all 19 columns, totals, multiline Unicode titles, quotes and formula escaping. This verifies the exported data before browser download. It does not establish provider accuracy.
 
 Miniflare checked projected totals just below 7 GB, at 7 and 8 GB, just below 9 GB and at 9 GB with an existing object, a synthetic temporary reservation, the incoming byte and the 8 MiB margin. No large live reservation was made. The thresholds apply to this bucket and do not cap account-wide billing.
+
+## CPU and image review · December 16, 2026
+
+Cloudflare showed 11 CPU limit outcomes on the existing ea23d60f version over a 24-hour window, with about 2,240 invocations, 0.49% errors and CPU p99 of 124 ms. A matching image request appeared in logs. The available paths do not establish a single root cause. Log messages can repeat per invocation.
+
+A local production React static render benchmark used 30 news cards with five warm-ups and 25 measured renders per case. Median process CPU in milliseconds was 9.84 → 0.99 for simple paragraphs, 9.17 → 5.43 for six Markdown cards mixed with 24 simple ones and 9.64 → 10.68 for all Markdown. HTML hashes matched for each before/after pair. These are single-machine samples, not Worker timings. The all-Markdown sample showed no speed benefit. The optimization adds no persistent post cache. Images still stream from R2 after the published-state check. A matching simple ETag avoids retransmission, but still requires a Worker request, a D1 lookup and an R2 operation. No measured production memory reduction is claimed.
+
+The preview shares live resources. Do not use real registration, upload or moderation mutations for verification. Real challenge completion requires a separate isolated hostname with valid keys and isolated storage. Check CPU outcomes, plan headroom and aggregate reports again before any separately authorized rollout.

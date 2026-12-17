@@ -42,6 +42,14 @@ export function LinkText({
   );
 }
 export function Rich({ text, ugc = false }: { text: string; ugc?: boolean }) {
+  // Only skip parsing for a single unambiguous plain paragraph.
+  if (
+    text.length > 0 && text.length <= 1024 && text.trim() === text &&
+    /^[\p{L}\p{N}][\p{L}\p{N} ,.!?‘’“”'—–-]*$/u.test(text) &&
+    !/www\.|^\d{1,9}\.(?: |$)/i.test(text)
+  ) {
+    return <div className="story-copy"><p>{text}</p></div>;
+  }
   return (
     <div className="story-copy">
       <Markdown
