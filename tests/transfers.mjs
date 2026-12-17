@@ -64,6 +64,29 @@ try {
   assert.equal((await start(500 * M + 1)).status, 400);
   assert.equal((await start(5, "bad.html")).status, 400);
   assert.equal((await start(5, "../x.bin")).status, 400);
+  // A synthetic pending reservation avoids writing gigabytes to the bucket.
+  const bucket = await mf.getR2Bucket("BUCKET");
+  await bucket.put("quota-fixture", "abc");
+  for (const [total, warning] of [
+    [7e9 - 1, ""], [7e9, "Storage above 7 GB"],
+    [8e9, "Storage above 8 GB"], [9e9 - 1, "Storage above 8 GB"],
+    [9e9, null],
+  ]) {
+    await db.prepare(
+      "INSERT INTO transfers(id,owner,name,size,object_key,state,expires) VALUES('held','fixture','held.bin',?,'held','aborting',?)",
+    ).bind(total - 3 - 8 * M - 1, Date.now() + 600000).run();
+    const result = await start(1);
+    if (warning === null) assert.equal(result.status, 409);
+    else {
+      const session = await ok(result);
+      assert.equal(session.warning, warning);
+      await ok(await call("cancel&id=" + session.id));
+    }
+    await db.exec("DELETE FROM transfers WHERE id='held'");
+    assert.equal(await db.prepare("SELECT count(*) AS n FROM transfers").first("n"), 0);
+  }
+  await bucket.delete("quota-fixture");
+  console.log("PASS storage thresholds including existing and temporary bytes");
   const x = (await ok(await start(20 * M))).id;
   assert.equal((await start(5)).status, 409);
   assert.equal((await call("finish&id=" + x)).status, 400);

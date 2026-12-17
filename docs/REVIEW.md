@@ -34,7 +34,7 @@ Proposed privacy addition for owner review only, if enabled: “We use Cloudflar
 - Run `node tests/community.mjs` for isolated D1 session revocation, registration, login, moderation, official replies, origin checks and anonymous denial. Siteverify responses are simulated locally. Missing, partial or invalid production verification configuration blocks authentication. Only explicit local development permits both keys to be absent.
 - Transfer coverage includes wrong-owner denial and cleanup of an expired multipart session on the next upload.
 - Local Wrangler benchmark with 42 synthetic published articles, warmed routes and four concurrent clients returned HTTP 200 for all 100 requests split evenly across /, /news/1, /downloads and /community. Median 58.1 ms, p95 86.1 ms. These wall times do not measure Workers CPU or real user latency.
-- Still pending are a live Turnstile challenge on an isolated host, slow network recovery under sustained load, exhaustive format coverage, independent chart and CSV reconciliation and production quota review.
+- Still pending are a live Turnstile challenge on an isolated host, slow network recovery under sustained load, exhaustive format coverage, reconciliation against live provider totals and production quota review.
 
 [Mobile article](review/article.png) · [Write](review/write.png) · [Preview](review/editor.png) · [Files](review/files.png) · [Disconnected analytics](review/dashboard.png)
 
@@ -45,3 +45,9 @@ Proposed privacy addition for owner review only, if enabled: “We use Cloudflar
 3. Smoke-test anonymous denials, article views, admin, downloads and resource usage. If necessary, roll back to the recorded previous Worker version through Cloudflare after authorization. Revert the release in GitHub by reviewed PR, without force-pushing main. Leave additive tables and all existing objects intact. Review pending transfers before cleanup. Code rollback cannot recover deleted files.
 
 References: [R2 multipart](https://developers.cloudflare.com/r2/objects/upload-objects/), [R2 pricing](https://developers.cloudflare.com/r2/pricing/), [Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [Web Analytics](https://developers.cloudflare.com/web-analytics/), [GraphQL](https://developers.cloudflare.com/analytics/graphql-api/).
+
+## Export and storage checks
+
+The dashboard and CSV share a report calculation. A local run of 12 fixtures covered day, week and month boundaries in UTC, filters, sources, downloads, comparisons and totals. Python CSV parsing independently checked all 19 columns, totals, multiline Unicode titles, quotes and formula escaping. This verifies the exported data before browser download. It does not establish provider accuracy.
+
+Miniflare checked projected totals just below 7 GB, at 7 and 8 GB, just below 9 GB and at 9 GB with an existing object, a synthetic temporary reservation, the incoming byte and the 8 MiB margin. No large live reservation was made. The thresholds apply to this bucket and do not cap account-wide billing.
