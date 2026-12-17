@@ -9,6 +9,7 @@ import {
   getYouTubeId,
   requireAdmin,
   storeUpload,
+  claimDownload,
 } from "../../content-utils";
 
 type ExistingPost = { downloadKey: string | null; imageKey: string | null };
@@ -32,6 +33,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   ).bind(postId).first<ExistingPost>();
   if (!existing) return Response.json({ error: "Article not found" }, { status: 404 });
 
+  if(Number(request.headers.get("content-length")||Infinity)>10*1024*1024)return Response.json({error:"Use multipart for downloads"},{status:413});
   const form = await request.formData();
   const title = clean(form.get("title"), 140);
   const excerpt = clean(form.get("excerpt"), 280);
@@ -57,7 +59,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   let download = null;
   try {
     image = await storeUpload(form.get("image"), "image");
-    download = await storeUpload(form.get("file"), "download");
+    download = await claimDownload(form,user.userId);
     const removeImage = form.get("removeImage") === "1";
     const removeDownload = form.get("removeDownload") === "1";
     const imageKey = image?.key ?? (removeImage ? null : existing.imageKey);
@@ -90,8 +92,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     ).run();
 
     const staleObjects = [];
-    if ((image || removeImage) && existing.imageKey && existing.imageKey !== image?.key) staleObjects.push(existing.imageKey);
-    if ((download || removeDownload) && existing.downloadKey && existing.downloadKey !== download?.key) staleObjects.push(existing.downloadKey);
+    if (removeImage && existing.imageKey && existing.imageKey !== image?.key) staleObjects.push(existing.imageKey);
+    if (removeDownload && existing.downloadKey && existing.downloadKey !== download?.key) staleObjects.push(existing.downloadKey);
     await Promise.allSettled(staleObjects.map((key) => deleteObject(key)));
     return Response.json({ ok: true, id: postId });
   } catch (error) {

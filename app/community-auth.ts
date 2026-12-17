@@ -72,8 +72,8 @@ export async function verifyTurnstile(request: Request, token: string, expectedA
   const runtimeEnv = env as Cloudflare.Env;
   const secret = runtimeEnv.TURNSTILE_SECRET_KEY?.trim();
   const siteKey = runtimeEnv.TURNSTILE_SITE_KEY?.trim();
-  if (!secret || !siteKey) return true;
-  if (!token || token.length > 2048) return false;
+  if (!secret || !siteKey) return runtimeEnv.ENVIRONMENT === "development" && !secret && !siteKey;
+  if (typeof token !== "string" || !token.trim() || token.length > 2048) return false;
 
   const form = new FormData();
   form.set("secret", secret);

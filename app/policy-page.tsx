@@ -10,7 +10,7 @@ export function PolicyPage({ eyebrow, title, intro, children }: PolicyPageProps)
       <header className="sub-header">
         <a className="brand" href="/" aria-label="GoldenGames Nexus home">
           <span className="brand-mark"><img src="/goldengames-logo.png" alt="" /></span>
-          <span><b>GOLDENGAMES</b><em>NEXUS v1.0</em></span>
+          <span><b>GOLDENGAMES</b><em>NEXUS v1.1.0</em></span>
         </a>
         <a href="/"><ArrowLeft size={17} /> Back to news</a>
       </header>
