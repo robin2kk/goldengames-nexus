@@ -42,6 +42,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
       <HeaderSearch initialQuery={q}/>
     </header>
     <section className="ticker" aria-label="Breaking updates"><Zap size={14}/><b>LIVE FEED</b><span>PS6 • PS5 • PS4 • PS3 • XBOX • SWITCH • RETRO</span><span className="ticker-rule"/></section>
+    <aside className="gear-home-callout" aria-label="Affiliate shopping section"><span><b>GAMING GEAR</b> <span className="gear-home-detail">Storage, controllers and recording equipment</span></span><a href="/gaming-gear">Explore accessories <ArrowUpRight size={16} aria-hidden="true" /></a><small>Affiliate links on gear page</small></aside>
     <HomeFeed initialPosts={posts} initialQuery={q}/>
     <AdSlot placement="home-leaderboard" />
     <section className="hero homepage-intro" aria-labelledby="homepage-intro-title">

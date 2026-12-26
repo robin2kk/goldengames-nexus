@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { SiteFooter } from "./site-footer";
 
-type PolicyPageProps = { eyebrow: string; title: string; intro: string; children: ReactNode };
+type PolicyPageProps = { eyebrow: string; title: string; intro: string; updated?: string; children: ReactNode };
 
-export function PolicyPage({ eyebrow, title, intro, children }: PolicyPageProps) {
+export function PolicyPage({ eyebrow, title, intro, updated = "September 17, 2026", children }: PolicyPageProps) {
   return (
     <main className="policy-page">
       <header className="sub-header">
@@ -19,7 +19,7 @@ export function PolicyPage({ eyebrow, title, intro, children }: PolicyPageProps)
         <h1>{title}</h1>
         <p className="policy-intro">{intro}</p>
         <div className="policy-sections">{children}</div>
-        <p className="policy-updated">Last updated: September 17, 2026</p>
+        <p className="policy-updated">Last updated: {updated}</p>
       </article>
       <SiteFooter />
     </main>

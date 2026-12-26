@@ -9,6 +9,7 @@ export function SiteFooter() {
         <a href="/about">About</a>
         <a href="/editorial-policy">Editorial Policy</a>
         <a href="/community">Community</a>
+        <a href="/gaming-gear">Gaming Gear</a>
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
       </nav>
